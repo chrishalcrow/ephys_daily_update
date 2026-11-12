@@ -1,0 +1,38 @@
+{
+ "experiment_path": "/ceph/aeon/aeon/data/raw/AEONX1/abcEphys02/",
+ "probe_path": "2026-10-27T101457Z/NeuropixelsV2/M42_ProbeA_mPFC_v1.json",
+ "chunks": [
+  "2026-10-27T161622Z/NeuropixelsV2/NeuropixelsV2_ProbeA_36.arrow",
+  "2026-10-27T161622Z/NeuropixelsV2/NeuropixelsV2_ProbeA_108.arrow",
+  "2026-10-27T161622Z/NeuropixelsV2/NeuropixelsV2_ProbeA_180.arrow",
+  "2026-10-27T161622Z/NeuropixelsV2/NeuropixelsV2_ProbeA_252.arrow",
+  "2026-10-27T161622Z/NeuropixelsV2/NeuropixelsV2_ProbeA_324.arrow",
+  "2026-10-27T161622Z/NeuropixelsV2/NeuropixelsV2_ProbeA_396.arrow",
+  "2026-10-27T161622Z/NeuropixelsV2/NeuropixelsV2_ProbeA_468.arrow",
+  "2026-10-27T161622Z/NeuropixelsV2/NeuropixelsV2_ProbeA_540.arrow",
+  "2026-10-31T153129Z/NeuropixelsV2/NeuropixelsV2_ProbeA_42.arrow",
+  "2026-10-31T153129Z/NeuropixelsV2/NeuropixelsV2_ProbeA_114.arrow",
+  "2026-10-31T153129Z/NeuropixelsV2/NeuropixelsV2_ProbeA_186.arrow",
+  "2026-11-02T070647Z/NeuropixelsV2/NeuropixelsV2_ProbeA_22.arrow",
+  "2026-11-02T070647Z/NeuropixelsV2/NeuropixelsV2_ProbeA_94.arrow",
+  "2026-11-02T070647Z/NeuropixelsV2/NeuropixelsV2_ProbeA_166.arrow",
+  "2026-11-02T070647Z/NeuropixelsV2/NeuropixelsV2_ProbeA_238.arrow",
+  "2026-11-02T070647Z/NeuropixelsV2/NeuropixelsV2_ProbeA_310.arrow",
+  "2026-11-02T070647Z/NeuropixelsV2/NeuropixelsV2_ProbeA_382.arrow",
+  "2026-11-02T070647Z/NeuropixelsV2/NeuropixelsV2_ProbeA_454.arrow",
+  "2026-11-02T070647Z/NeuropixelsV2/NeuropixelsV2_ProbeA_522.arrow",
+  "2026-11-06T072301Z/NeuropixelsV2/NeuropixelsV2_ProbeA_18.arrow",
+  "2026-11-06T144818Z/NeuropixelsV2/NeuropixelsV2_ProbeA_46.arrow",
+  "2026-11-06T144818Z/NeuropixelsV2/NeuropixelsV2_ProbeA_118.arrow",
+  "2026-11-06T144818Z/NeuropixelsV2/NeuropixelsV2_ProbeA_190.arrow",
+  "2026-11-06T144818Z/NeuropixelsV2/NeuropixelsV2_ProbeA_262.arrow",
+  "2026-11-06T144818Z/NeuropixelsV2/NeuropixelsV2_ProbeA_334.arrow",
+  "2026-11-06T144818Z/NeuropixelsV2/NeuropixelsV2_ProbeA_406.arrow",
+  "2026-11-06T144818Z/NeuropixelsV2/NeuropixelsV2_ProbeA_478.arrow",
+  "2026-11-10T011822Z/NeuropixelsV2/NeuropixelsV2_ProbeA_60.arrow",
+  "2026-11-10T011822Z/NeuropixelsV2/NeuropixelsV2_ProbeA_132.arrow",
+  "2026-11-10T011822Z/NeuropixelsV2/NeuropixelsV2_ProbeA_204.arrow"
+ ],
+ "y_lims": [[1230, 1960], [1230, 1975], [1245, 2320], [1605, 1975]]
+}
+

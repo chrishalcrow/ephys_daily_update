@@ -1,77 +1,111 @@
 from pathlib import Path
 import json
 
+import pandas as pd
 import numpy as np
 import probeinterface as pi
 import spikeinterface.full as si
-from aeon.dj_pipeline.utils.spike_sorting_utils import read_bonsai_onix_arrow
+import argparse
 
-si.set_global_job_kwargs(n_jobs=1)
-
-with open('config.json') as f:
-    config = json.load(f)
-
-experiment_path = config['experiment_path']
-chunks = config['chunks']
-probe_path = config['probe_path']
-
-chunk_filepaths = [Path(experiment_path) / chunk for chunk in chunks]
-
-processed_folder = Path("processed")
-
-probe = pi.read_probeinterface(probe_path)
-
-for chunk_filepath in chunk_filepaths:
-    
-    rec = si.unsigned_to_signed(
-        read_bonsai_onix_arrow(
-            str(chunk_filepath),
-            sampling_frequency=30_000,
-            gain_to_uV=3.05176,
-            offset_to_uV=0,
-        )
+def parse_args():
+    parser = argparse.ArgumentParser(
+        description="Run spike sorting with specified probe and sorter."
     )
-    
-    rec.set_probegroup(probe)
-    
-    for shank_id in [0, 1, 2, 3]:
-        grouped_rec = rec.split_by("group")[shank_id]
-    
-        sorter_output_folder = processed_folder / (
-            chunk_filepath.name.split(".")[0] + f"_lupin_sorter_output_s{shank_id}"
-        )
-        analyzer_output_folder = processed_folder / (
-            chunk_filepath.name.split(".")[0] + f"_lupin_analyzer_s{shank_id}"
+    parser.add_argument(
+        "--probe",
+        type=str,
+        default="ProbeA",
+    )
+    parser.add_argument(
+        "--sorter_name",
+        type=str,
+        default="lupin",
+    )
+    return parser.parse_args()
+
+def main():
+
+    args = parse_args()
+
+    sorter_name = args.sorter_name
+
+    si.set_global_job_kwargs(n_jobs=1)
+
+    probe_name = f'abcEphys02_{args.probe}'
+
+    with open(f'config_{probe_name}.json') as f:
+        config = json.load(f)
+    experiment_path = Path(config['experiment_path'])
+    chunks = config['chunks']
+    probe_path = config['probe_path']
+    chunk_filepaths = [experiment_path / chunk for chunk in chunks]
+    processed_folder = Path("processed")
+
+    probe = pi.read_probeinterface(experiment_path / probe_path)
+
+    clumps = pd.read_csv('probeB_clumps.csv')
+
+    from aeon.dj_pipeline.utils.spike_sorting_utils import read_bonsai_onix_arrow
+        
+    for chunk_filepath in chunk_filepaths:
+
+        rec = si.unsigned_to_signed(
+            read_bonsai_onix_arrow(
+                str(chunk_filepath),
+                sampling_frequency=30_000,
+                gain_to_uV=3.05176,
+                offset_to_uV=0,
+            )
         )
 
-        if Path(str(analyzer_output_folder) + ".zarr").is_dir():
-            print("skipping ...")
-            continue
-        
-        sort = si.run_sorter(
-            "lupin",
-            grouped_rec,
-            folder=sorter_output_folder,
-            apply_motion_correction=False,
-            verbose=True,
-            remove_existing_folder=True,
-            detect_threshold=10.0,
-            with_output=True,
-        )
-        # sort = si.load('/Users/christopherhalcrow/Work/fromgit/ephys_daily_update/processed/NeuropixelsV2_ProbeB_2_lupin_sorter_output/')
-    
-        # analyzer = si.load(analyzer_output_folder)
-    
-        analyzer = si.create_sorting_analyzer(
-            sort,
-            si.bandpass_filter(si.common_reference(grouped_rec)),
-            folder=analyzer_output_folder,
-            overwrite=True,
-            format="zarr",
-        )
-    
-        analyzer.compute(
-            [
+        rec.set_probegroup(probe)
+
+        if 'ProbeB' in probe_name:
+            rec.set_property(key='clump', values=clumps['clump'].values)
+            split_property = 'clump'
+            shank_ids = [0,1,2,3,4,5,6,7]
+        else:
+            split_property = 'group'
+            shank_ids = [0,1,2,3]
+
+        for shank_id in shank_ids:
+            grouped_rec = rec.split_by(split_property)[shank_id]
+            
+            sorter_output_folder = processed_folder / (
+                chunk_filepath.name.split(".")[0] + f"_{sorter_name}_sorter_output_{probe_name}_s{shank_id}"
+            )
+            analyzer_output_folder = processed_folder / (
+                chunk_filepath.name.split(".")[0] + f"_{sorter_name}_analyzer_{probe_name}_s{shank_id}"
+            )
+
+            if Path(str(analyzer_output_folder) + ".zarr").is_dir():
+                print("skipping ...")
+                continue
+            else:
+                print(f"processing {analyzer_output_folder}...")
+            
+            sort = si.run_sorter(
+                sorter_name,
+                grouped_rec,
+                folder=sorter_output_folder,
+                apply_motion_correction=False,
+                #do_motion_estimation=True,
+                verbose=True,
+                remove_existing_folder=True,
+                detect_threshold=7.0,
+                with_output=True,
+            )
+            
+            analyzer = si.create_sorting_analyzer(
+                sort,
+                si.bandpass_filter(si.common_reference(grouped_rec)),
+                folder=analyzer_output_folder,
+                overwrite=True,
+                format="zarr",
+            )
+            
+            analyzer.compute(
+                [
                 "random_spikes",
                 "noise_levels",
                 "templates",
@@ -81,10 +115,13 @@ for chunk_filepath in chunk_filepaths:
                 "quality_metrics",
                 "template_metrics",
                 "correlograms",
-            ]
-        )
-    
-        unit_quality = si.bombcell_label_units(analyzer)
-        analyzer.set_sorting_property(
-            key="bombcell", values=np.array(unit_quality["bombcell_label"], dtype=str)
-        )
+                ]
+            )
+            
+            unit_quality = si.bombcell_label_units(analyzer)
+            analyzer.set_sorting_property(
+                key="bombcell", values=np.array(unit_quality["bombcell_label"], dtype=str)
+            )
+
+if __name__ == "__main__":
+    main()
