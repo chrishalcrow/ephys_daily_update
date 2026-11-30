@@ -7,6 +7,7 @@ import pandas as pd
 import spikeinterface.full as si
 
 probe_names = ['abcEphys02_ProbeA', 'abcEphys02_ProbeB']
+probe_names = ['abcEphys03_ProbeA', 'abcEphys03_ProbeB']
 
 for probe_name in probe_names:
 
@@ -20,14 +21,14 @@ for probe_name in probe_names:
 
     chunk_filepaths = [experiment_path / chunk for chunk in chunks]
 
-    processed_folder = Path("processed")
+    processed_folder = Path("processed/abcEphys03/")
 
     num_files = len(chunk_filepaths)
 
     if 'ProbeB' in probe_name:
-        shank_ids = [0,1,2,3,4,5,6,7]
+        shank_ids = [0,1,2,3,4,5,6,7,8,9,10]
     else:
-        shank_ids = [0,1,2,3]
+        shank_ids = [0,1,2,3,4]
 
     unit_fig, unit_axs = plt.subplots(ncols=num_files, nrows=len(shank_ids), figsize=(3 + num_files, 10))
     fr_fig, fr_axs = plt.subplots(ncols=num_files, nrows=len(shank_ids), figsize=(3 + num_files, 10))
@@ -42,7 +43,7 @@ for probe_name in probe_names:
             amp_ax = amp_axs[shank_id][chunk_id]
 
             analyzer_output_folder = processed_folder / (
-                chunk_filepath.name.split(".")[0] + f"_lupin_analyzer_{probe_name}_s{shank_id}.zarr"
+                chunk_filepath.name.split(".")[0] + f"_lupin_analyzer_{probe_name}_s{int(shank_id)}.zarr"
             )
 
             if not analyzer_output_folder.is_dir():
@@ -127,7 +128,7 @@ for probe_name in probe_names:
                 fr_ax.set_title(day_title, fontsize=6)
 
             if chunk_id == 0:
-                shank_text = f"Shank {shank_id}"
+                shank_text = f"Clump {shank_id}"
                 unit_ax.set_ylabel(shank_text)
                 amp_ax.set_ylabel(shank_text)
                 fr_ax.set_ylabel(shank_text)
