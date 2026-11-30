@@ -68,13 +68,29 @@ for probe_index, (probe_path, clump_path) in enumerate(zip(probe_paths, clump_pa
             continue
         print(f"doing clump {clump_id} for probe {probe_name}")
 
-        rec = get_clump_recording(chunks, experiment_name, clump_id, probe_path, clump_path)
-
         interval_to_compute_on = 30_000*10
-        jump_between_intervals = 30_000*60*60
-        pp_rec = get_sliced_rec(rec, interval_to_compute_on, jump_between_intervals)
 
-        motion_path = Path(f'motion/motion_{probe_name}_clump{int(clump_id)}')
+        # files are named {first_chunk_start}_{last_chunk_start}.npz; only compute chunks after the latest saved one
+        peaks_dir = Path(f'peaks/{probe_name}_clump{int(clump_id)}')
+        peaks_dir.mkdir(parents=True, exist_ok=True)
+        last_done = max((p.stem.split('_')[1] for p in peaks_dir.glob('*.npz')), default='')
+        new_chunks = [
+            c for c in chunks
+            if f"{c['chunk_start']:%Y-%m-%dT%H-%M-%S}" > last_done and c['ephys_num_samples'] >= interval_to_compute_on
+        ]
+        if len(new_chunks) == 0:
+            continue
 
-        motion, motion_info = si.compute_motion(pp_rec, folder=motion_path, output_motion_info=True, overwrite=True)
+        rec = get_clump_recording(new_chunks, experiment_name, clump_id, probe_path, clump_path)
+
+        # first 10s of each chunk; peak i belongs to chunk_starts[peaks['sample_index'][i] // interval_to_compute_on]
+        chunk_offsets = np.cumsum([0] + [c['ephys_num_samples'] for c in new_chunks[:-1]])
+        pp_rec = si.concatenate_recordings([rec.frame_slice(start_frame=s, end_frame=s + interval_to_compute_on) for s in chunk_offsets])
+
+        chunk_starts = [f"{c['chunk_start']:%Y-%m-%dT%H-%M-%S}" for c in new_chunks]
+
+        peaks_path = peaks_dir / f"{chunk_starts[0]}_{chunk_starts[-1]}.npz"
+
+        # we only need the peaks, so don't fail if motion estimation does
+        _, motion_info = si.compute_motion(pp_rec, output_motion_info=True, raise_error=False, folder=peaks_path)
 
